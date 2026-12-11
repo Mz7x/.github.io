@@ -1,0 +1,58 @@
+---
+/**
+ * The profile card on the left of every page: photo (or initials), name, role,
+ * affiliation and links. Everything is set in src/site.config.ts.
+ */
+import { PROFILE, LINKS } from "../site.config";
+import { withBase, linkHref, isExternal } from "../lib/paths";
+import Icon from "./Icon.astro";
+
+const links = LINKS.filter((l) => l.href.trim());
+---
+
+<aside class="sidebar" aria-label="Profile">
+  <div class="avatar">
+    {PROFILE.avatar ? (
+      <img src={withBase(PROFILE.avatar)} alt={`Photo of ${PROFILE.name}`} width="240" height="240" />
+    ) : (
+      <span class="avatar__initials" aria-hidden="true">{PROFILE.initials}</span>
+    )}
+  </div>
+
+  <div class="profile">
+    <div class="profile__id">
+      <p class="profile__name">
+        {PROFILE.name}
+        {PROFILE.aka && <span class="profile__aka">({PROFILE.aka})</span>}
+      </p>
+      <p class="profile__role">{PROFILE.role}</p>
+      {PROFILE.affiliation.length > 0 && (
+        <p class="profile__org">
+          {PROFILE.affiliation.map((line, i) => (
+            <>
+              {i > 0 && <br />}
+              {line}
+            </>
+          ))}
+        </p>
+      )}
+    </div>
+
+    {links.length > 0 && (
+      <ul class="profile__links">
+        {links.map((l) => {
+          const href = linkHref(l.href);
+          const external = isExternal(href) && !href.startsWith("mailto:");
+          return (
+            <li>
+              <a href={href} rel={external ? "me noopener" : undefined} target={external ? "_blank" : undefined}>
+                <Icon name={l.icon} size={17} />
+                <span>{l.label}</span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    )}
+  </div>
+</aside>

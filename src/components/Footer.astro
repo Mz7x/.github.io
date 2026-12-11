@@ -1,0 +1,24 @@
+---
+import { SITE, NAV } from "../site.config";
+import { withBase } from "../lib/paths";
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <nav aria-label="Footer">
+      <ul class="site-footer__links">
+        {NAV.map((item) => (
+          <li><a href={withBase(item.href)}>{item.label}</a></li>
+        ))}
+        <li><a href={withBase("/rss.xml")}>RSS</a></li>
+        <li><a href={SITE.garden}>Digital garden</a></li>
+      </ul>
+    </nav>
+    <p class="site-footer__note">
+      <span>© {year} {SITE.name}</span>
+      <span class="meta">no trackers · no cookies · just research</span>
+    </p>
+  </div>
+</footer>

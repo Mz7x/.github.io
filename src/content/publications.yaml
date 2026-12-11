@@ -1,0 +1,20 @@
+# Papers, reports, talks and posters. Newest year is shown first.
+#
+# Copy the example below, remove the "#" at the start of each line, and fill
+# it in. Every entry needs a unique `id` (letters, numbers and dashes).
+# Your own name is shown in bold automatically (see CITATION in
+# src/site.config.ts). Files such as PDFs can go in public/papers/ and be
+# linked as "/papers/my-paper.pdf".
+#
+# - id: graph-grounded-agents-2026
+#   title: "Grounding LLM agents in knowledge graphs"
+#   authors: ["Steve Nguyen", "A. Coauthor"]
+#   venue: "Workshop on Knowledge Graphs and LLMs"
+#   year: 2026
+#   url: "https://arxiv.org/abs/0000.00000"
+#   summary: "One or two sentences on what the paper shows."
+#   links:
+#     - { label: "PDF", url: "/papers/graph-grounded-agents.pdf" }
+#     - { label: "Code", url: "https://github.com/Mz7x/example" }
+
+[]

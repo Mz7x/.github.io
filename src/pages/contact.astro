@@ -1,0 +1,39 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHeader from "../components/PageHeader.astro";
+import Icon from "../components/Icon.astro";
+import { LINKS } from "../site.config";
+import { linkHref, isExternal } from "../lib/paths";
+
+const links = LINKS.filter((l) => l.href.trim());
+// Unfilled channels are listed as a reminder while you work locally only.
+const missing = import.meta.env.DEV ? LINKS.filter((l) => !l.href.trim()).map((l) => l.label) : [];
+const display = (href: string) => href.replace(/^mailto:/, "").replace(/^https?:\/\//, "").replace(/\/$/, "");
+---
+
+<Base title="Contact" description="How to reach Steve Nguyen.">
+  <PageHeader
+    title="Contact"
+    lede="For questions, potential collaborations, or to share a thought about something I wrote, the easiest way to reach me is below. I read everything, even when replies take a while."
+  />
+
+  <ul class="contact-list">
+    {links.map((l) => {
+      const href = linkHref(l.href);
+      const external = isExternal(href) && !href.startsWith("mailto:");
+      return (
+        <li class="contact-card card is-link">
+          <span class="contact-card__icon"><Icon name={l.icon} size={20} /></span>
+          <span>
+            <a href={href} rel={external ? "me noopener" : undefined} target={external ? "_blank" : undefined}>{l.label}</a>
+            <span class="meta">{display(href)}</span>
+          </span>
+        </li>
+      );
+    })}
+  </ul>
+
+  {missing.length > 0 && (
+    <p class="placeholder section-intro">[Placeholder] {missing.join(", ")}: add them in src/site.config.ts.</p>
+  )}
+</Base>

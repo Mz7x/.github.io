@@ -1,0 +1,99 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHeader from "../components/PageHeader.astro";
+import EntryRow from "../components/EntryRow.astro";
+import { Content as About } from "../content/pages/about.md";
+import { PROFILE, INTERESTS, SITE } from "../site.config";
+import { getEssays, getProjects, featuredFirst } from "../lib/content";
+import { withBase } from "../lib/paths";
+import { formatDate, readingTime } from "../lib/format";
+
+const essays = featuredFirst(await getEssays()).slice(0, 3);
+const projects = featuredFirst(await getProjects()).slice(0, 2);
+---
+
+<Base>
+  <PageHeader title={PROFILE.name} eyebrow="About me" lede={PROFILE.tagline}>
+    <Fragment slot="title">
+      Hi, I'm {PROFILE.name}{PROFILE.aka && <span class="aka"> ({PROFILE.aka})</span>}.
+    </Fragment>
+  </PageHeader>
+
+  <div class="prose section-intro">
+    <About />
+  </div>
+
+  <section class="section" aria-labelledby="interests">
+    <div class="section-head">
+      <h2 id="interests" class="section-title">Research interests</h2>
+    </div>
+    <ul class="interests">
+      {INTERESTS.map((item) => (
+        <li class="interest">
+          <h3>{item.title}</h3>
+          <p>{item.blurb}</p>
+        </li>
+      ))}
+      <li class="interest interest--more">
+        <h3>…and whatever's next</h3>
+        <p>New questions get a folder in my notes and, eventually, a spot here.</p>
+      </li>
+    </ul>
+  </section>
+
+  <section class="section" aria-labelledby="latest">
+    <div class="section-head">
+      <h2 id="latest" class="section-title">Latest essays</h2>
+      {essays.length > 0 && <a href={withBase("/essays/")}>All essays &rarr;</a>}
+    </div>
+    {essays.length > 0 ? (
+      <ul class="entries">
+        {essays.map((e) => (
+          <li>
+            <EntryRow
+              href={withBase(`/essays/${e.id}/`)}
+              title={e.data.title}
+              summary={e.data.summary}
+              meta={[formatDate(e.data.published, "short"), `${readingTime(e.body)} min read`]}
+              seed={e.id}
+              cover={e.data.cover}
+              coverAlt={e.data.coverAlt}
+              draft={e.data.draft}
+            />
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <div class="empty">
+        <p>The first essay is on its way.</p>
+        <p>Meanwhile, my rougher working notes grow in the <a href={SITE.garden}>digital garden</a>.</p>
+      </div>
+    )}
+  </section>
+
+  {projects.length > 0 && (
+    <section class="section" aria-labelledby="projects">
+      <div class="section-head">
+        <h2 id="projects" class="section-title">Projects</h2>
+        <a href={withBase("/projects/")}>All projects &rarr;</a>
+      </div>
+      <ul class="entries">
+        {projects.map((p) => (
+          <li>
+            <EntryRow
+              href={withBase(`/projects/${p.id}/`)}
+              title={p.data.title}
+              summary={p.data.summary}
+              meta={[`since ${p.data.started.getUTCFullYear()}`]}
+              badge={{ label: p.data.status, tone: p.data.status }}
+              seed={p.id}
+              cover={p.data.cover}
+              coverAlt={p.data.coverAlt}
+              draft={p.data.draft}
+            />
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+</Base>

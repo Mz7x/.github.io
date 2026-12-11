@@ -1,0 +1,51 @@
+---
+import Base from "../../layouts/Base.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import EntryRow from "../../components/EntryRow.astro";
+import { getEssays } from "../../lib/content";
+import { withBase } from "../../lib/paths";
+import { formatDate, readingTime } from "../../lib/format";
+import { SITE } from "../../site.config";
+
+const essays = await getEssays();
+---
+
+<Base title="Essays" description="Research essays and articles by Steve Nguyen.">
+  <PageHeader
+    title="Essays"
+    lede="Longer pieces of research writing: questions I've followed far enough to have something to say. Each essay opens with a short summary; select one to read it in full."
+  />
+
+  {essays.length > 0 ? (
+    <ul class="entries">
+      {essays.map((e) => (
+        <li>
+          <EntryRow
+            href={withBase(`/essays/${e.id}/`)}
+            title={e.data.title}
+            summary={e.data.summary}
+            meta={[
+              formatDate(e.data.published, "short"),
+              `${readingTime(e.body)} min read`,
+              e.data.tags.join(", "),
+            ]}
+            seed={e.id}
+            cover={e.data.cover}
+            coverAlt={e.data.coverAlt}
+            draft={e.data.draft}
+            headingLevel="h2"
+          />
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <div class="empty">
+      <p>No essays published yet. The first one is on its way.</p>
+      <p>Meanwhile, my rougher working notes grow in the <a href={SITE.garden}>digital garden</a>.</p>
+    </div>
+  )}
+
+  <p class="meta after-list">
+    Follow new essays by <a href={withBase("/rss.xml")}>RSS</a>
+  </p>
+</Base>

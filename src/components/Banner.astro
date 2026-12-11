@@ -1,0 +1,43 @@
+---
+/**
+ * The wide banner under the header. By default a generated constellation in
+ * the garden palette; set BANNER.image in site.config.ts to use a photo.
+ */
+import { BANNER } from "../site.config";
+import { withBase } from "../lib/paths";
+import { constellation } from "../lib/pattern";
+
+const field = constellation({ seed: "mz7x-research", width: 1600, height: 300, count: 120, size: 2.1 });
+---
+
+<div class="banner" aria-hidden={BANNER.image ? undefined : "true"}>
+  {BANNER.image ? (
+    <img class="banner__image" src={withBase(BANNER.image)} alt={BANNER.imageAlt} />
+  ) : (
+    <svg
+      class="banner__field"
+      viewBox={`0 0 ${field.width} ${field.height}`}
+      preserveAspectRatio="xMidYMid slice"
+      role="presentation"
+    >
+      <g class="banner__links">
+        {field.links.map((l) => (
+          <path d={l.d} class:list={[l.strong && "is-strong"]} />
+        ))}
+      </g>
+      <g>
+        {field.stars.map((s) => (
+          <g class={`star star--${s.tone}`}>
+            {s.tone === "bloom" && <circle class="star__halo" cx={s.x} cy={s.y} r={s.r * 4.5} />}
+            <circle cx={s.x} cy={s.y} r={s.r} />
+          </g>
+        ))}
+      </g>
+    </svg>
+  )}
+  {!BANNER.image && BANNER.caption && (
+    <div class="banner__caption-wrap">
+      <p class="banner__caption meta">{BANNER.caption}</p>
+    </div>
+  )}
+</div>

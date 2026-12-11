@@ -1,0 +1,36 @@
+---
+/**
+ * List thumbnail. Uses the entry's cover image when it has one; otherwise
+ * draws a small constellation seeded by the entry id, so every item gets its
+ * own consistent picture without you having to make one.
+ */
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import { constellation, accentFor } from "../lib/pattern";
+
+interface Props {
+  seed: string;
+  cover?: ImageMetadata;
+  alt?: string;
+}
+const { seed, cover, alt = "" } = Astro.props;
+const field = cover ? null : constellation({ seed, width: 320, height: 200, count: 14, size: 3.4, gaps: 0.12 });
+const accent = accentFor(seed);
+---
+
+<div class:list={["thumb", `thumb--${accent}`]}>
+  {cover ? (
+    <Image src={cover} alt={alt} width={480} height={300} class="thumb__img" />
+  ) : (
+    field && (
+      <svg viewBox={`0 0 ${field.width} ${field.height}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <g class="thumb__links">
+          {field.links.map((l) => <path d={l.d} />)}
+        </g>
+        {field.stars.map((s) => (
+          <circle cx={s.x} cy={s.y} r={s.r} class={`thumb__star thumb__star--${s.tone}`} />
+        ))}
+      </svg>
+    )
+  )}
+</div>
