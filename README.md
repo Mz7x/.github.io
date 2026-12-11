@@ -1,4 +1,4 @@
-# Steve's research site
+# Steve Nguyen (QN) · research site
 
 Source for my personal research website, served free by GitHub Pages.
 
