@@ -1,0 +1,35 @@
+---
+/** A row of small outlined buttons: PDF, Code, Data, Slides… */
+import { withBase, isExternal } from "../lib/paths";
+import Icon from "./Icon.astro";
+
+interface Props {
+  links: { label: string; url: string }[];
+  class?: string;
+}
+const { links, class: className } = Astro.props;
+
+const iconFor = (label: string, url: string) => {
+  const l = label.toLowerCase();
+  if (l.includes("pdf") || url.toLowerCase().endsWith(".pdf")) return "file";
+  if (l.includes("code") || l.includes("repo") || url.includes("github.com")) return "github";
+  if (l.includes("download") || l.includes("data")) return "download";
+  return "external";
+};
+---
+
+{links.length > 0 && (
+  <ul class:list={["link-buttons", className]}>
+    {links.map(({ label, url }) => {
+      const href = withBase(url);
+      return (
+        <li>
+          <a class="btn btn--sm" href={href} target={isExternal(href) ? "_blank" : undefined} rel={isExternal(href) ? "noopener" : undefined}>
+            <Icon name={iconFor(label, url)} size={15} />
+            {label}
+          </a>
+        </li>
+      );
+    })}
+  </ul>
+)}

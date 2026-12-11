@@ -1,0 +1,56 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHeader from "../components/PageHeader.astro";
+import EntryRow from "../components/EntryRow.astro";
+import LinkButtons from "../components/LinkButtons.astro";
+import { getPublications } from "../lib/content";
+import { withBase, isExternal } from "../lib/paths";
+import { CITATION, SITE } from "../site.config";
+
+const publications = await getPublications();
+const mine = new Set(CITATION.highlight.map((n) => n.toLowerCase()));
+---
+
+<Base title="Publications" description="Papers, reports and talks by Steve Nguyen.">
+  <PageHeader
+    title="Publications"
+    lede="Papers, reports, talks and posters, linked to their full texts and, where available, code and data."
+  />
+
+  {publications.length > 0 ? (
+    <ul class="entries">
+      {publications.map((p) => {
+        const href = p.data.url ? withBase(p.data.url) : undefined;
+        return (
+          <li>
+            <EntryRow
+              href={href}
+              external={href ? isExternal(href) : false}
+              title={p.data.title}
+              summary={p.data.summary}
+              meta={[p.data.venue, String(p.data.year)]}
+              seed={p.id}
+              draft={p.data.draft}
+              headingLevel="h2"
+            >
+              <p slot="extra" class="entry__authors">
+                {p.data.authors.map((a, i) => (
+                  <>
+                    {i > 0 && ", "}
+                    {mine.has(a.toLowerCase()) ? <strong>{a}</strong> : a}
+                  </>
+                ))}
+              </p>
+              {p.data.links.length > 0 && <LinkButtons slot="actions" links={p.data.links} />}
+            </EntryRow>
+          </li>
+        );
+      })}
+    </ul>
+  ) : (
+    <div class="empty">
+      <p>Nothing formally published yet. Papers, preprints and talks will be listed here as they come.</p>
+      <p>For now, the work lives in <a href={withBase("/essays/")}>essays</a>, <a href={withBase("/projects/")}>projects</a> and the <a href={SITE.garden}>digital garden</a>.</p>
+    </div>
+  )}
+</Base>

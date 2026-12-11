@@ -1,0 +1,76 @@
+---
+import { render } from "astro:content";
+import { Image } from "astro:assets";
+import Base from "../../layouts/Base.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import EntryRow from "../../components/EntryRow.astro";
+import LinkButtons from "../../components/LinkButtons.astro";
+import { getProjects, type Project } from "../../lib/content";
+import { withBase } from "../../lib/paths";
+import { formatDate } from "../../lib/format";
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project) => ({ params: { slug: project.id }, props: { project, all: projects } }));
+}
+
+interface Props {
+  project: Project;
+  all: Project[];
+}
+const { project, all } = Astro.props;
+const { Content } = await render(project);
+const { title, summary, status, started, links, cover, coverAlt, draft } = project.data;
+const others = all.filter((p) => p.id !== project.id).slice(0, 2);
+---
+
+<Base title={title} description={summary}>
+  <article>
+    <PageHeader title={title} lede={summary} back={{ href: withBase("/projects/"), label: "Projects" }}>
+      <div class="article-meta">
+        {draft && <span class="meta badge badge--draft">Draft</span>}
+        <span class={`meta badge badge--${status}`}>{status}</span>
+        <span class="meta">Started {formatDate(started)}</span>
+      </div>
+      {links.length > 0 && <LinkButtons links={links} class="article-links" />}
+    </PageHeader>
+
+    {cover && (
+      <figure class="article-cover">
+        <Image src={cover} alt={coverAlt} width={1200} />
+      </figure>
+    )}
+
+    <hr class="rule" />
+
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+
+  {others.length > 0 && (
+    <section class="section" aria-labelledby="others">
+      <div class="section-head">
+        <h2 id="others" class="section-title">Other projects</h2>
+        <a href={withBase("/projects/")}>All projects &rarr;</a>
+      </div>
+      <ul class="entries">
+        {others.map((p) => (
+          <li>
+            <EntryRow
+              href={withBase(`/projects/${p.id}/`)}
+              title={p.data.title}
+              summary={p.data.summary}
+              meta={[`since ${p.data.started.getUTCFullYear()}`]}
+              badge={{ label: p.data.status, tone: p.data.status }}
+              seed={p.id}
+              cover={p.data.cover}
+              coverAlt={p.data.coverAlt}
+              draft={p.data.draft}
+            />
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+</Base>

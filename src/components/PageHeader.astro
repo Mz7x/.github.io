@@ -1,0 +1,23 @@
+---
+/** Page title block: optional eyebrow or back link, a large title, a lede. */
+interface Props {
+  title: string;
+  eyebrow?: string;
+  lede?: string;
+  back?: { href: string; label: string };
+}
+const { title, eyebrow, lede, back } = Astro.props;
+---
+
+<header class="page-header">
+  {back ? (
+    <p class="meta page-header__eyebrow">
+      <a href={back.href} class="back-link">&larr; {back.label}</a>
+    </p>
+  ) : (
+    eyebrow && <p class="meta page-header__eyebrow">{eyebrow}</p>
+  )}
+  <h1 class="page-title"><slot name="title">{title}</slot></h1>
+  {lede && <p class="lede">{lede}</p>}
+  <slot />
+</header>

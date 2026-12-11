@@ -1,0 +1,64 @@
+---
+/**
+ * One item in a list (essays, projects, publications): thumbnail on the left,
+ * title, a metadata line and a summary on the right. The whole card is
+ * clickable; buttons in the `actions` slot stay separately clickable.
+ */
+import type { ImageMetadata } from "astro";
+import Thumb from "./Thumb.astro";
+
+interface Props {
+  href?: string;
+  title: string;
+  summary?: string;
+  meta?: string[];
+  seed: string;
+  cover?: ImageMetadata;
+  coverAlt?: string;
+  draft?: boolean;
+  /** Small label before the metadata, e.g. a project status. */
+  badge?: { label: string; tone: string };
+  external?: boolean;
+  headingLevel?: "h2" | "h3";
+}
+const {
+  href,
+  title,
+  summary,
+  meta = [],
+  seed,
+  cover,
+  coverAlt,
+  draft = false,
+  badge,
+  external = false,
+  headingLevel: Heading = "h3",
+} = Astro.props;
+---
+
+<article class:list={["entry card", href && "is-link"]}>
+  <Thumb seed={seed} cover={cover} alt={coverAlt} />
+  <div class="entry__body">
+    <Heading class="entry__title">
+      {href ? (
+        <a href={href} target={external ? "_blank" : undefined} rel={external ? "noopener" : undefined}>{title}</a>
+      ) : (
+        title
+      )}
+    </Heading>
+    {(meta.length > 0 || draft || badge) && (
+      <p class="entry__meta meta">
+        {draft && <span class="badge badge--draft">Draft</span>}
+        {badge && <span class={`badge badge--${badge.tone}`}>{badge.label}</span>}
+        {meta.filter(Boolean).join(" · ")}
+      </p>
+    )}
+    {summary && <p class="entry__summary">{summary}</p>}
+    <slot name="extra" />
+    {Astro.slots.has("actions") && (
+      <div class="entry__actions">
+        <slot name="actions" />
+      </div>
+    )}
+  </div>
+</article>

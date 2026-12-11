@@ -1,0 +1,44 @@
+---
+import Base from "../../layouts/Base.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import EntryRow from "../../components/EntryRow.astro";
+import LinkButtons from "../../components/LinkButtons.astro";
+import { getProjects } from "../../lib/content";
+import { withBase } from "../../lib/paths";
+
+const projects = await getProjects();
+---
+
+<Base title="Projects" description="Research projects and things Steve Nguyen has built.">
+  <PageHeader
+    title="Projects"
+    lede="Things I'm building or investigating, with their status and links to code, papers and write-ups. Select a project for the full story."
+  />
+
+  {projects.length > 0 ? (
+    <ul class="entries">
+      {projects.map((p) => (
+        <li>
+          <EntryRow
+            href={withBase(`/projects/${p.id}/`)}
+            title={p.data.title}
+            summary={p.data.summary}
+            meta={[`since ${p.data.started.getUTCFullYear()}`]}
+            badge={{ label: p.data.status, tone: p.data.status }}
+            seed={p.id}
+            cover={p.data.cover}
+            coverAlt={p.data.coverAlt}
+            draft={p.data.draft}
+            headingLevel="h2"
+          >
+            {p.data.links.length > 0 && <LinkButtons slot="actions" links={p.data.links} />}
+          </EntryRow>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <div class="empty">
+      <p>Projects will be listed here as they take shape.</p>
+    </div>
+  )}
+</Base>

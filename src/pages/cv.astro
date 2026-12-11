@@ -1,0 +1,34 @@
+---
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import Base from "../layouts/Base.astro";
+import PageHeader from "../components/PageHeader.astro";
+import Icon from "../components/Icon.astro";
+import { Content as CV } from "../content/pages/cv.md";
+import { withBase } from "../lib/paths";
+
+// Drop a PDF at public/cv.pdf and it is offered for download and shown here.
+const hasPdf = existsSync(join(process.cwd(), "public", "cv.pdf"));
+const pdf = withBase("/cv.pdf");
+---
+
+<Base title="CV" description="Curriculum vitae of Steve Nguyen.">
+  <PageHeader title="CV" lede="Education, experience and skills at a glance.">
+    {hasPdf && (
+      <div class="cta-row">
+        <a class="btn btn--primary" href={pdf} download>
+          <Icon name="download" size={17} /> Download PDF
+        </a>
+        <a class="btn" href={pdf} target="_blank" rel="noopener">
+          <Icon name="external" size={17} /> Open in new tab
+        </a>
+      </div>
+    )}
+  </PageHeader>
+
+  {hasPdf && <object class="pdf-frame" data={pdf} type="application/pdf" aria-label="CV (PDF)"></object>}
+
+  <div class="prose section-intro">
+    <CV />
+  </div>
+</Base>

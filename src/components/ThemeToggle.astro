@@ -1,0 +1,114 @@
+---
+/**
+ * Sun / moon pill, copied from the digital garden. A sliding indicator sits
+ * behind the active icon; the choice is saved in localStorage.
+ */
+---
+
+<div class="theme-toggle" role="group" aria-label="Colour theme">
+  <span class="theme-toggle__pill" aria-hidden="true"></span>
+  <button type="button" class="theme-toggle__btn" data-theme-set="daylight" aria-label="Light theme" aria-pressed="false">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="4"></circle>
+      <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"></path>
+    </svg>
+  </button>
+  <button type="button" class="theme-toggle__btn" data-theme-set="midnight" aria-label="Dark theme" aria-pressed="false">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M20 14.5A8 8 0 1 1 9.5 4a6.3 6.3 0 0 0 10.5 10.5Z"></path>
+    </svg>
+  </button>
+</div>
+
+<style>
+  .theme-toggle {
+    --active: 1;
+    position: relative;
+    display: inline-grid;
+    grid-template-columns: repeat(2, 1fr);
+    padding: 3px;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--color-paper-raised) 75%, transparent);
+  }
+  :global(:root[data-theme="daylight"]) .theme-toggle {
+    --active: 0;
+  }
+  .theme-toggle__pill {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: calc((100% - 6px) / 2);
+    height: calc(100% - 6px);
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--color-moss) 22%, transparent);
+    border: 1px solid color-mix(in oklab, var(--color-moss) 45%, transparent);
+    transform: translateX(calc(var(--active) * 100%));
+    transition: transform 0.32s var(--ease-out-soft);
+  }
+  .theme-toggle__btn {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 32px;
+    padding: 0;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    color: var(--color-ink-soft);
+    touch-action: manipulation;
+    transition: color 0.18s ease;
+  }
+  .theme-toggle__btn:hover {
+    color: var(--color-ink);
+  }
+  .theme-toggle__btn[aria-pressed="true"] {
+    color: var(--color-moss-deep);
+  }
+  .theme-toggle__btn:focus-visible {
+    border-radius: 999px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .theme-toggle__pill {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  type Theme = "daylight" | "midnight";
+
+  function current(): Theme {
+    return document.documentElement.dataset.theme === "daylight" ? "daylight" : "midnight";
+  }
+
+  function sync() {
+    const theme = current();
+    document.querySelectorAll<HTMLButtonElement>("[data-theme-set]").forEach((b) => {
+      b.setAttribute("aria-pressed", String(b.dataset.themeSet === theme));
+    });
+  }
+
+  function apply(theme: Theme) {
+    const root = document.documentElement;
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      root.classList.add("theme-anim");
+      window.setTimeout(() => root.classList.remove("theme-anim"), 340);
+    }
+    root.dataset.theme = theme;
+    try {
+      localStorage.setItem("theme", theme);
+    } catch (e) {
+      /* private mode: in-memory only */
+    }
+    sync();
+  }
+
+  document.querySelectorAll<HTMLButtonElement>("[data-theme-set]").forEach((button) => {
+    button.addEventListener("click", () => apply(button.dataset.themeSet as Theme));
+  });
+  sync();
+</script>

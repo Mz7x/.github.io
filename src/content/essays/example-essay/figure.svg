@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" font-family="system-ui, sans-serif">
+  <rect width="800" height="420" fill="#0f1411"/>
+  <g fill="none" stroke="#86cfa3" stroke-width="2" stroke-linecap="round">
+    <path d="M250 210 C330 150 380 140 450 130" opacity=".7"/>
+    <path d="M250 210 C330 220 380 230 450 230" opacity=".7"/>
+    <path d="M250 210 C330 270 380 310 450 320" opacity=".7"/>
+    <path d="M520 130 L610 180 M520 230 L610 180 M520 320 L610 270 M610 180 L610 270" stroke-dasharray="4 6" opacity=".55"/>
+  </g>
+  <g>
+    <rect x="90" y="170" width="160" height="80" rx="16" fill="#16201a" stroke="#86cfa3" stroke-width="1.5"/>
+    <text x="170" y="216" fill="#eef2ef" font-size="22" text-anchor="middle">Agent</text>
+  </g>
+  <g fill="#96a39a">
+    <circle cx="485" cy="130" r="34" fill="#16201a" stroke="#96a39a" stroke-width="1.5"/>
+    <circle cx="485" cy="230" r="34" fill="#16201a" stroke="#96a39a" stroke-width="1.5"/>
+    <circle cx="485" cy="320" r="34" fill="#16201a" stroke="#96a39a" stroke-width="1.5"/>
+    <circle cx="610" cy="180" r="14" fill="#e6b85c"/>
+    <circle cx="610" cy="270" r="14" fill="#86cfa3"/>
+  </g>
+  <g fill="#eef2ef" font-size="16" text-anchor="middle">
+    <text x="485" y="135">entity</text>
+    <text x="485" y="235">relation</text>
+    <text x="485" y="325">fact</text>
+  </g>
+  <text x="400" y="395" fill="#96a39a" font-size="15" text-anchor="middle" letter-spacing="2">FIG. 1 · AN AGENT QUERYING A KNOWLEDGE GRAPH</text>
+</svg>

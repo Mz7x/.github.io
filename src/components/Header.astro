@@ -1,0 +1,61 @@
+---
+import { SITE, NAV } from "../site.config";
+import { withBase, isCurrent } from "../lib/paths";
+import ButterflyGlyph from "./ButterflyGlyph.astro";
+import ThemeToggle from "./ThemeToggle.astro";
+import Icon from "./Icon.astro";
+
+const path = Astro.url.pathname;
+---
+
+<header class="site-header">
+  <div class="site-header__inner">
+    <a href={withBase("/")} class="brand group">
+      <ButterflyGlyph size={24} class="brand__mark" />
+      <span>{SITE.name}</span>
+    </a>
+
+    <nav aria-label="Primary" class="nav-desktop">
+      <ul>
+        {NAV.map((item) => (
+          <li>
+            <a
+              href={withBase(item.href)}
+              class:list={["nav-link", isCurrent(path, item.href) && "is-active"]}
+              aria-current={isCurrent(path, item.href) ? "page" : undefined}
+            >
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="site-header__tools">
+      <span class="nav-divider" aria-hidden="true"></span>
+      <ThemeToggle />
+      {/* Small screens: a zero-JS disclosure menu instead of the link row. */}
+      <details class="nav-mobile">
+        <summary aria-label="Menu" class="nav-mobile__button">
+          <Icon name="menu" size={20} class="nav-mobile__open" />
+          <Icon name="close" size={20} class="nav-mobile__close" />
+        </summary>
+        <nav aria-label="Primary" class="nav-mobile__sheet">
+          <ul>
+            {NAV.map((item) => (
+              <li>
+                <a
+                  href={withBase(item.href)}
+                  class:list={["nav-mobile__link", isCurrent(path, item.href) && "is-active"]}
+                  aria-current={isCurrent(path, item.href) ? "page" : undefined}
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
